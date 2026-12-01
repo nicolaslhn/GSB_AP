@@ -29,19 +29,13 @@
                 <label for="lstMois" accesskey="n" class="form-label">Mois : </label>
                 <select id="lstMois" name="lstMois" class="form-select">
                 <?php
-                    foreach ($lesMois as $unMois) {
-                        $mois = $unMois['mois'];
-                        $numAnnee = $unMois['numAnnee'];
-                        $numMois = $unMois['numMois'];
-                        if ($mois == $moisASelectionner) {
-                            ?>
-                                <?php echo $numMois . '/' . $numAnnee ?> </option>
-                            <?php
-                        } else {
-                            ?>
-                                <?php echo $numMois . '/' . $numAnnee ?> </option>
-                            <?php
-                        }
+                    foreach ($lesVisiteurs as $unVisiteur) {
+                        $visiteurNom = $unVisiteur['nom'];
+                        $visiteurPrenom = $unVisiteur['prenom'];
+                        ?>
+                            <option selected value="<?php echo $visiteurNom ?>">
+                            <?php echo $visiteurNom . '/' . $visiteurPrenom ?> </option>
+                        <?php
                     }
                     ?>   
                 </select>
