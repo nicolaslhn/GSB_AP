@@ -25,12 +25,24 @@
             <div class="mb-3">
                 <label for="lstVisiteurs" class="form-label">Visiteur : </label>
                 <select id="lstVisiteurs" name="lstVisiteurs" class="form-select">
-                    <?php foreach ($lesVisiteurs as $unVisiteur): ?>
-                        <option value="<?= htmlspecialchars($unVisiteur['id']) ?>"
-                            <?= ($unVisiteur['id'] == ($visiteurASelectionner ?? '')) ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($unVisiteur['nom'] . ' ' . $unVisiteur['prenom']) ?>
-                        </option>
-                    <?php endforeach; ?>
+                <?php
+                    foreach ($lesVisiteurs as $unVisiteur) {
+                        $id = $unVisiteur['id'];
+                        $nom = $unVisiteur['nom'];
+                        $prenom = $unVisiteur['prenom'];
+                        if ($id == $visiteurASelectionner) {
+                            ?>
+                            <option selected value="<?php echo $id ?>">
+                                <?php echo $nom . ' ' . $prenom ?> </option>
+                            <?php
+                        } else {
+                            ?>
+                            <option value="<?php echo $id ?>">
+                                <?php echo $nom . ' ' . $prenom ?> </option>
+                            <?php
+                        }
+                    }
+                ?>
                 </select>
                 
                 
