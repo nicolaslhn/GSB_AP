@@ -17,39 +17,26 @@
  */
 
 ?>
-<h2>Mes fiches de frais</h2>
+<h2>Sélectionner un visiteur</h2>
 <div class="row">
     <div class="col-md-4">
-        <h3>Sélectionner un mois : </h3>
-    </div>
-    <div class="col-md-4">
-        <form action="index.php?uc=etatFrais&action=voirEtatFrais" 
+        <form action="index.php?uc=validerFrais&action=selectionnerVisiteur"
               method="post" role="form">
             <div class="mb-3">
-                <label for="lstMois" accesskey="n" class="form-label">Mois : </label>
-                <select id="lstMois" name="lstMois" class="form-select">
-                <?php
-                    foreach ($lesMois as $unMois) {
-                        $mois = $unMois['mois'];
-                        $numAnnee = $unMois['numAnnee'];
-                        $numMois = $unMois['numMois'];
-                        if ($mois == $moisASelectionner) {
-                            ?>
-                                <?php echo $numMois . '/' . $numAnnee ?> </option>
-                            <?php
-                        } else {
-                            ?>
-                                <?php echo $numMois . '/' . $numAnnee ?> </option>
-                            <?php
-                        }
-                    }
-                    ?>   
+                <label for="lstVisiteurs" class="form-label">Visiteur : </label>
+                <select id="lstVisiteurs" name="lstVisiteurs" class="form-select">
+                    <?php foreach ($lesVisiteurs as $unVisiteur): ?>
+                        <option value="<?= htmlspecialchars($unVisiteur['id']) ?>"
+                            <?= ($unVisiteur['id'] == ($visiteurASelectionner ?? '')) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($unVisiteur['nom'] . ' ' . $unVisiteur['prenom']) ?>
+                        </option>
+                    <?php endforeach; ?>
                 </select>
+                
+                
             </div>
-            <input id="ok" type="submit" value="Valider" class="btn btn-success" 
-                   role="button">
-            <input id="annuler" type="reset" value="Effacer" class="btn btn-danger" 
-                   role="button">
+            <input id="ok" type="submit" value="Valider" class="btn btn-success">
+            <input id="annuler" type="reset" value="Effacer" class="btn btn-danger">
         </form>
     </div>
 </div>
