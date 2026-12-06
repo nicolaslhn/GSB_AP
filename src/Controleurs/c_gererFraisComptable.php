@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Gestion de l'accueil
+ * Gestion de l'affichage des frais
  *
  * PHP Version 8
  *
@@ -18,6 +18,9 @@
 if ($estConnecte) {
     include_once PATH_VIEWS . 'v_enteteComptable.php';
 	$lesVisiteurs = $pdo->getVisiteurs();
+    // Afin de sélectionner par défaut le dernier mois dans la zone de liste
+    // on demande toutes les clés, et on prend la première,
+     // les mois étant triés décroissants
     include PATH_VIEWS . 'v_listeVisiteur.php';
 } else {
     include PATH_VIEWS . 'v_connexion.php';

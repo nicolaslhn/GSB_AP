@@ -50,6 +50,13 @@ abstract class Utilitaires
         $_SESSION['prenom'] = $prenom;
     }
 
+    public static function connecterComptable($idComptable, $nom, $prenom): void
+    {
+        $_SESSION['idComptable'] = $idComptable;
+        $_SESSION['nom'] = $nom;
+        $_SESSION['prenom'] = $prenom;
+    }
+
     /**
      * Détruit la session active
      *
