@@ -90,16 +90,16 @@ class PdoGsb
      *
      * @return l'id, le nom et le prénom sous la forme d'un tableau associatif
      */
-    public function getInfosUtilisateur($login)
+    public function getInfosUtilisateur($login, $mdp)
     {
         $requetePrepare = $this->connexion->prepare(
             'SELECT visiteur.id AS id, visiteur.nom AS nom, '
-            . 'visiteur.prenom AS prenom , "visiteur" AS role '
+            . 'visiteur.prenom AS prenom, visiteur.email as email, "visiteur" AS role '
             . 'FROM visiteur '
             . 'WHERE visiteur.login = :unLogin '
             . 'UNION '
             . 'SELECT comptable.id AS id, comptable.nom AS nom, '
-            . 'comptable.prenom AS prenom, "comptable" AS role '
+            . 'comptable.prenom AS prenom, comptable.email as email, "comptable" AS role '
             . 'FROM comptable '
             . 'WHERE comptable.login = :unLogin '
         );
@@ -107,6 +107,45 @@ class PdoGsb
         $requetePrepare->execute();
         return $requetePrepare->fetch();
     }
+
+    public function setCodeA2f($id, $code) {
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE visiteur '
+          . 'SET codea2f = :unCode '
+          . 'WHERE visiteur.id = :unIdVisiteur '
+        );
+        $requetePrepare->bindParam(':unCode', $code, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $id, PDO::PARAM_STR);
+        $requetePrepare->execute();
+    }
+
+    public function setCodeA2fComptable($id, $code) {
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE comptable '
+          . 'SET codea2f = :unCode '
+          . 'WHERE comptable.id = :unIdVisiteur '
+        );
+        $requetePrepare->bindParam(':unCode', $code, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $id, PDO::PARAM_STR);
+        $requetePrepare->execute();
+    }
+
+    public function getCodeUtilisateur($id) {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT visiteur.codea2f AS codeA2f '
+          . 'FROM visiteur '
+          . 'WHERE visiteur.id = :unId '
+          . 'UNION '
+          . 'SELECT comptable.codea2f as codeA2f '
+          . 'FROM comptable '
+          . 'WHERE comptable.id = :unId '
+        );
+        $requetePrepare->bindParam(':unId', $id, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        return $requetePrepare->fetch()['codeA2f'];
+    }
+
+    
 
     public function getMdpUtilisateur($login) {
     $requetePrepare = $this->connexion->prepare(

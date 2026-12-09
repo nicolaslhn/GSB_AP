@@ -15,7 +15,7 @@
  * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
  */
 
-if ($estConnecte) {
+if ($estConnecteComptable) {
     include_once PATH_VIEWS . 'v_enteteComptable.php';
 	include PATH_VIEWS . 'v_accueilComptable.php';
 } else {

@@ -34,7 +34,7 @@
         <div class="d-flex">
             <?php
             $uc = filter_input(INPUT_GET, 'uc', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            if ($estConnecte) {
+            if ($estConnecteComptable) {
                 ?>
             <div class="d-flex flex-column flex-shrink-0 p-3 bg-body-tertiary border-end min-vh-100" style="width: 280px;">
                 <a href="index.php" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none">
@@ -79,7 +79,7 @@
             ?>
             <div class="container pt-5 pb-4">
                 <?php
-                if ($estConnecte) {
+                if ($estConnecteComptable) {
                     ?>
                 
                 <?php
