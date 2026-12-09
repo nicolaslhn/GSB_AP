@@ -15,10 +15,18 @@
  * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
  */
 
-if ($estConnecte) {
+if ($estConnecteComptable) {
+    $action = filter_input(INPUT_GET, 'action', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
     include_once PATH_VIEWS . 'v_enteteComptable.php';
-	$lesVisiteurs = $pdo->getVisiteurs();
-    include PATH_VIEWS . 'v_listeVisiteur.php';
+    switch ($action) {
+        case 'selectionnerVisiteur':
+            $lesVisiteurs = $pdo->getVisiteurs();
+            include PATH_VIEWS . 'v_listeVisiteur.php';
+
+        case 'voirEtatFrais':
+
+    }
+
 } else {
     include PATH_VIEWS . 'v_connexion.php';
 }

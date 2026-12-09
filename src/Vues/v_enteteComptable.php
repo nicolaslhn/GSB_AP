@@ -50,7 +50,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="index.php?uc=gererFraisComptable" class="nav-link <?php if ($uc == 'gererFraisComptable') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>">
+                        <a href="index.php?uc=gererFraisComptable&action=selectionnerVisiteur" class="nav-link <?php if ($uc == 'gererFraisComptable') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>">
                             <span class="bi bi-check2"></span>
                             Voir les fiches de frais
                         </a>

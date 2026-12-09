@@ -71,6 +71,9 @@ switch ($uc) {
     case 'validationFrais':
         include PATH_CTRLS . 'c_validationFrais.php';
         break;
+    case 'gererFraisComptable':
+        include PATH_CTRLS . 'c_gererFraisComptable.php';
+        break;
     case 'suivreFrais':
         include PATH_CTRLS . 'c_suivreFrais.php';
         break;

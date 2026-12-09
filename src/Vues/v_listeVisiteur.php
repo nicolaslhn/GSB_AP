@@ -20,7 +20,7 @@
 <h2>Sélectionner un visiteur</h2>
 <div class="row">
     <div class="col-md-4">
-        <form action="index.php?uc=validerFrais&action=selectionnerVisiteur"
+        <form action="index.php?uc=gererFraisComptable&action=selectionnerVisiteur" 
               method="post" role="form">
             <div class="mb-3">
                 <label for="lstVisiteurs" class="form-label">Visiteur : </label>
@@ -47,8 +47,7 @@
                 
                 
             </div>
-            <input id="ok" type="submit" value="Valider" class="btn btn-success">
-            <input id="annuler" type="reset" value="Effacer" class="btn btn-danger">
+            <input id="ok" type="submit" value="Selectionner" class="btn btn-success">
         </form>
     </div>
 </div>
