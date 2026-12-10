@@ -20,7 +20,7 @@
 <h2>Sélectionner un visiteur</h2>
 <div class="row">
     <div class="col-md-4">
-        <form action="index.php?uc=gererFraisComptable&action=selectionnerVisiteur" 
+        <form action="index.php?uc=gererFraisComptable&action=selectionnerMois" 
               method="post" role="form">
             <div class="mb-3">
                 <label for="lstVisiteurs" class="form-label">Visiteur : </label>
@@ -35,7 +35,7 @@
                             <option selected value="<?php echo $id ?>">
                                 <?php echo $nom . ' ' . $prenom ?> </option>
                             <?php
-                        } else {
+                        }else{
                             ?>
                             <option value="<?php echo $id ?>">
                                 <?php echo $nom . ' ' . $prenom ?> </option>
@@ -43,11 +43,8 @@
                         }
                     }
                 ?>
-                </select>
-                
-                
+                </select>               
             </div>
             <input id="ok" type="submit" value="Selectionner" class="btn btn-success">
         </form>
     </div>
-</div>

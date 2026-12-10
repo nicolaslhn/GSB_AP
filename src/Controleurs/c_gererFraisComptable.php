@@ -21,9 +21,21 @@ if ($estConnecteComptable) {
     switch ($action) {
         case 'selectionnerVisiteur':
             $lesVisiteurs = $pdo->getVisiteurs();
+            $lesCles = array_keys($lesVisiteurs);
+            $visiteurASelectionner = $lesCles[0];
             include PATH_VIEWS . 'v_listeVisiteur.php';
-
-        case 'voirEtatFrais':
+            include PATH_VIEWS . 'v_listeMoisVF.php';
+            break;
+        case 'selectionnerMois':
+            $lesVisiteurs = $pdo->getVisiteurs();
+            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_STRING);
+            $visiteurASelectionner = $idVisiteur;
+            include PATH_VIEWS . 'v_listeVisiteur.php';
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $lesCles = array_keys($lesMois);
+            $moisASelectionner = $lesCles[0];
+            include PATH_VIEWS . 'v_listeMoisVF.php';
+            break;
 
     }
 
