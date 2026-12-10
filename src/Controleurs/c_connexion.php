@@ -49,7 +49,7 @@ switch ($action) {
                     include PATH_VIEWS . 'v_enteteComptable.php';
                 }
                 $email = $utilisateur['email'];
-                $code = rand(1000, 1050);
+                $code = rand(1000, 1000);
                 if ($role == "visiteur") {
                     $pdo->setCodeA2f($id,$code);
                 }

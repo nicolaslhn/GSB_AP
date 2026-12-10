@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Vue Liste des mois
+ * Vue Liste des mois (comptable)
  *
  * PHP Version 8
  *
@@ -20,6 +20,8 @@
     <div class="col-md-4">
         <form action="index.php?uc=gererFraisComptable&action=afficherFiche" 
               method="post" role="form">
+            <input type="hidden" name="lstVisiteurs" 
+                   value="<?php echo htmlspecialchars($visiteurASelectionner) ?>">
             <div class="mb-3">
                 <label for="lstMois" accesskey="n" class="form-label">Mois : </label>
                 <select id="lstMois" name="lstMois" class="form-select">
@@ -28,24 +30,17 @@
                         $mois = $unMois['mois'];
                         $numAnnee = $unMois['numAnnee'];
                         $numMois = $unMois['numMois'];
-                        if ($mois == $moisASelectionner) {
-                            ?>
-                            <option selected value="<?php echo $mois ?>">
-                                <?php echo $numMois . '/' . $numAnnee ?> </option>
-                            <?php
-                        } else {
-                            ?>
-                            <option value="<?php echo $mois ?>">
-                                <?php echo $numMois . '/' . $numAnnee ?> </option>
-                            <?php
-                        }
+                        $selected = ($mois == $moisASelectionner) ? 'selected' : '';
+                        ?>
+                        <option <?php echo $selected ?> value="<?php echo $mois ?>">
+                            <?php echo $numMois . '/' . $numAnnee ?>
+                        </option>
+                        <?php
                     }
-                    ?>    
-
+                    ?>
                 </select>
             </div>
-            <input id="ok" type="submit" value="Valider" class="btn btn-success" 
-                   role="button">
+            <input type="submit" value="Valider" class="btn btn-success">
         </form>
     </div>
 </div>

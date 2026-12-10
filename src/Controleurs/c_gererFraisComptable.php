@@ -28,7 +28,7 @@ if ($estConnecteComptable) {
             break;
         case 'selectionnerMois':
             $lesVisiteurs = $pdo->getVisiteurs();
-            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_STRING);
+            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
             $visiteurASelectionner = $idVisiteur;
             include PATH_VIEWS . 'v_listeVisiteur.php';
             $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
@@ -38,11 +38,11 @@ if ($estConnecteComptable) {
             break;
         case 'afficherFiche':
             $lesVisiteurs = $pdo->getVisiteurs();
-            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_STRING);
+            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
             $visiteurASelectionner = $idVisiteur;
             include PATH_VIEWS . 'v_listeVisiteur.php';
             $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
-            $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_STRING);
+            $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
             $moisASelectionner = $mois;
             include PATH_VIEWS . 'v_listeMoisVF.php';
             $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $mois);
