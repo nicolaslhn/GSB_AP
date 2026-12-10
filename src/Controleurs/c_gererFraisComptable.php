@@ -36,7 +36,19 @@ if ($estConnecteComptable) {
             $moisASelectionner = $lesCles[0];
             include PATH_VIEWS . 'v_listeMoisVF.php';
             break;
-
+        case 'afficherFiche':
+            $lesVisiteurs = $pdo->getVisiteurs();
+            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_STRING);
+            $visiteurASelectionner = $idVisiteur;
+            include PATH_VIEWS . 'v_listeVisiteur.php';
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_STRING);
+            $moisASelectionner = $mois;
+            include PATH_VIEWS . 'v_listeMoisVF.php';
+            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $mois);
+            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $mois);
+            include PATH_VIEWS . 'v_listeFraisForfaitVF.php';
+            break;
     }
 
 } else {
