@@ -14,6 +14,7 @@
  * @version   GIT: <0>
  * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
  */
+use Outils\Utilitaires;
 
 if ($estConnecteComptable) {
     $action = filter_input(INPUT_GET, 'action', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -45,11 +46,78 @@ if ($estConnecteComptable) {
             $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
             $moisASelectionner = $mois;
             include PATH_VIEWS . 'v_listeMoisVF.php';
-            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $mois);
-            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $mois);
+            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
+            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $moisASelectionner);
             include PATH_VIEWS . 'v_listeFraisForfaitVF.php';
+            include PATH_VIEWS . 'v_listeFraisHorsForfaitVF.php';
             break;
-    }
+        case 'validerMajFraisForfait':
+            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
+            $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
+            $lesFrais = filter_input(INPUT_POST, 'lesFrais', FILTER_DEFAULT, FILTER_FORCE_ARRAY);
+            $ficheCorrigee = false;
+
+            if (Utilitaires::lesQteFraisValides($lesFrais)) {
+                $pdo->majFraisForfait($idVisiteur, $mois, $lesFrais);
+                $ficheCorrigee = true;
+            } else {
+                Utilitaires::ajouterErreur('Les valeurs des frais doivent être numériques');
+                include PATH_VIEWS . 'v_erreurs.php';
+            }
+            $lesVisiteurs = $pdo->getVisiteurs();
+            $visiteurASelectionner = $idVisiteur;
+            include PATH_VIEWS . 'v_listeVisiteur.php';
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $moisASelectionner = $mois;
+            include PATH_VIEWS . 'v_listeMoisVF.php';
+            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
+            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $moisASelectionner);
+            include PATH_VIEWS . 'v_listeFraisForfaitVF.php';
+            include PATH_VIEWS . 'v_listeFraisHorsForfaitVF.php';
+            break;
+        case 'validerCreationFrais':
+            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
+            $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
+            $dateFrais = Utilitaires::dateAnglaisVersFrancais(
+                filter_input(INPUT_POST, 'dateFrais', FILTER_SANITIZE_FULL_SPECIAL_CHARS)
+            );
+            $libelle = filter_input(INPUT_POST, 'libelle', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $montant = filter_input(INPUT_POST, 'montant', FILTER_VALIDATE_FLOAT);
+            Utilitaires::valideInfosFrais($dateFrais, $libelle, $montant);
+            if (Utilitaires::nbErreurs() != 0) {
+                include PATH_VIEWS . 'v_erreurs.php';
+            } else {
+                $pdo->creeNouveauFraisHorsForfait($idVisiteur, $mois, $libelle, $dateFrais, $montant);
+            }
+            $lesVisiteurs = $pdo->getVisiteurs();
+            $visiteurASelectionner = $idVisiteur;
+            include PATH_VIEWS . 'v_listeVisiteur.php';
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $moisASelectionner = $mois;
+            include PATH_VIEWS . 'v_listeMoisVF.php';
+            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
+            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $moisASelectionner);
+            include PATH_VIEWS . 'v_listeFraisForfaitVF.php';
+            include PATH_VIEWS . 'v_listeFraisHorsForfaitVF.php';
+            break;
+
+        case 'supprimerFrais':
+            $idFrais = filter_input(INPUT_GET, 'idFrais', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $idVisiteur = filter_input(INPUT_GET, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
+            $mois = filter_input(INPUT_GET, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
+            $pdo->supprimerFraisHorsForfait($idFrais);
+            $lesVisiteurs = $pdo->getVisiteurs();
+            $visiteurASelectionner = $idVisiteur;
+            include PATH_VIEWS . 'v_listeVisiteur.php';
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $moisASelectionner = $mois;
+            include PATH_VIEWS . 'v_listeMoisVF.php';
+            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
+            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $moisASelectionner);
+            include PATH_VIEWS . 'v_listeFraisForfaitVF.php';
+            include PATH_VIEWS . 'v_listeFraisHorsForfaitVF.php';
+            break;
+            }
 
 } else {
     include PATH_VIEWS . 'v_connexion.php';

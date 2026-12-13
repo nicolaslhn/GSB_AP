@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Vue Liste des mois
+ * Vue Liste des visiteurs
  *
  * PHP Version 8
  *
@@ -20,31 +20,27 @@
 <h2>Sélectionner un visiteur</h2>
 <div class="row">
     <div class="col-md-4">
-        <form action="index.php?uc=gererFraisComptable&action=selectionnerMois" 
+        <form action="index.php?uc=gererFraisComptable&action=selectionnerMois"
               method="post" role="form">
             <div class="mb-3">
                 <label for="lstVisiteurs" class="form-label">Visiteur : </label>
-                <select id="lstVisiteurs" name="lstVisiteurs" class="form-select">
-                <?php
+                <select id="lstVisiteurs" name="lstVisiteurs" class="form-select"
+                        onchange="this.form.submit()">
+                    <option value="" disabled selected>Choisir un visiteur</option>
+                    <?php
                     foreach ($lesVisiteurs as $unVisiteur) {
                         $id = $unVisiteur['id'];
                         $nom = $unVisiteur['nom'];
                         $prenom = $unVisiteur['prenom'];
-                        if ($id == $visiteurASelectionner) {
-                            ?>
-                            <option selected value="<?php echo $id ?>">
-                                <?php echo $nom . ' ' . $prenom ?> </option>
-                            <?php
-                        }else{
-                            ?>
-                            <option value="<?php echo $id ?>">
-                                <?php echo $nom . ' ' . $prenom ?> </option>
-                            <?php
-                        }
+                        $selected = ($id == $visiteurASelectionner) ? 'selected' : '';
+                        ?>
+                        <option <?php echo $selected ?> value="<?php echo $id ?>">
+                            <?php echo htmlspecialchars($nom . ' ' . $prenom) ?>
+                        </option>
+                        <?php
                     }
-                ?>
-                </select>               
+                    ?>
+                </select>
             </div>
-            <input id="ok" type="submit" value="Selectionner" class="btn btn-success">
         </form>
     </div>

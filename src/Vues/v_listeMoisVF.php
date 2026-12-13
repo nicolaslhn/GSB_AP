@@ -18,13 +18,15 @@
 
 ?>
     <div class="col-md-4">
-        <form action="index.php?uc=gererFraisComptable&action=afficherFiche" 
+        <form action="index.php?uc=gererFraisComptable&action=afficherFiche"
               method="post" role="form">
-            <input type="hidden" name="lstVisiteurs" 
-                   value="<?php echo htmlspecialchars($visiteurASelectionner) ?>">
+            <input type="hidden" name="lstVisiteurs"
+                   value="<?php echo htmlspecialchars($visiteurASelectionner ?? '') ?>">
             <div class="mb-3">
-                <label for="lstMois" accesskey="n" class="form-label">Mois : </label>
-                <select id="lstMois" name="lstMois" class="form-select">
+                <label for="lstMois" class="form-label">Mois : </label>
+                <select id="lstMois" name="lstMois" class="form-select"
+                        onchange="this.form.submit()">
+                    <option value="" disabled selected>Choisir un mois</option>
                     <?php
                     foreach ($lesMois as $unMois) {
                         $mois = $unMois['mois'];
@@ -40,7 +42,6 @@
                     ?>
                 </select>
             </div>
-            <input type="submit" value="Valider" class="btn btn-success">
         </form>
     </div>
 </div>

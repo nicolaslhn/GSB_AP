@@ -15,15 +15,23 @@
  * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
  * @link      https://getbootstrap.com/docs/3.3/ Documentation Bootstrap v3
  */
-
 ?>
+<?php if (!empty($ficheCorrigee)) { ?>
+    <div class="alert alert-success" role="alert">
+        Eléments forfaitisés bien corrigée
+    </div>
+<?php } ?>
 <div class="row">    
     
     <h3>Eléments forfaitisés</h3>
     <div class="col-md-4">
         <form method="post" 
-              action="index.php?uc=gererFrais&action=validerMajFraisForfait" 
+              action="index.php?uc=gererFraisComptable&action=validerMajFraisForfait" 
               role="form">
+              <input type="hidden" name="lstVisiteurs"
+                value="<?php echo htmlspecialchars($idVisiteur) ?>">
+              <input type="hidden" name="lstMois"
+                value="<?php echo htmlspecialchars($moisASelectionner) ?>">
             <fieldset>       
                 <?php
                 foreach ($lesFraisForfait as $unFrais) {
@@ -41,8 +49,7 @@
                     <?php
                 }
                 ?>
-                <button class="btn btn-success" type="submit">Ajouter</button>
-                <button class="btn btn-danger" type="reset">Effacer</button>
+                <button class="btn btn-success" type="submit">Corriger</button>
             </fieldset>
         </form>
     </div>
