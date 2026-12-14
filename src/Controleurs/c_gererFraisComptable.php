@@ -103,8 +103,8 @@ if ($estConnecteComptable) {
 
         case 'supprimerFrais':
             $idFrais = filter_input(INPUT_GET, 'idFrais', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            $idVisiteur = filter_input(INPUT_GET, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
-            $mois = filter_input(INPUT_GET, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
+            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
+            $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
             $pdo->supprimerFraisHorsForfait($idFrais);
             $lesVisiteurs = $pdo->getVisiteurs();
             $visiteurASelectionner = $idVisiteur;
