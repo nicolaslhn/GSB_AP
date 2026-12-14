@@ -268,4 +268,18 @@ abstract class Utilitaires
             return count($_REQUEST['erreurs']);
         }
     }
+
+    /**
+     * Retourne le mois suivant au format aaaamm
+     *
+     * @param String $mois Mois au format aaaamm
+     *
+     * @return String Mois suivant au format aaaamm
+     */
+    public static function getMoisSuivant($mois): string
+    {
+        $date = \DateTime::createFromFormat('Ymd', $mois . '01');
+        $date->modify('+1 month');
+        return $date->format('Ym');
+    }
 }

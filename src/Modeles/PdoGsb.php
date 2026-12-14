@@ -453,20 +453,23 @@ class PdoGsb
     }
 
     /**
-     * Retourne les mois pour lesquel un visiteur a une fiche de frais
+     * Retourne les mois pour lesquel un visiteur a une fiche de frais non validé
      *
      * @param String $idVisiteur ID du visiteur
      *
      * @return un tableau associatif de clé un mois -aaaamm- et de valeurs
      *         l'année et le mois correspondant
      */
-    public function getLesMoisDisponibles($idVisiteur): array
+    public function getLesMoisDisponibles($idVisiteur, $nonValidesSeulement = false): array
     {
-        $requetePrepare = $this->connexion->prepare(
-            'SELECT fichefrais.mois AS mois FROM fichefrais '
-            . 'WHERE fichefrais.idvisiteur = :unIdVisiteur '
-            . 'ORDER BY fichefrais.mois desc'
-        );
+        $sql = 'SELECT fichefrais.mois AS mois FROM fichefrais '
+            . 'WHERE fichefrais.idvisiteur = :unIdVisiteur ';
+        if ($nonValidesSeulement) {
+            $sql .= "AND fichefrais.idetat NOT IN ('VA', 'RB') ";
+        }
+        $sql .= 'ORDER BY fichefrais.mois desc';
+
+        $requetePrepare = $this->connexion->prepare($sql);
         $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
         $requetePrepare->execute();
         $lesMois = array();
@@ -549,4 +552,48 @@ class PdoGsb
         return $requetePrepare->fetchAll(PDO::FETCH_ASSOC);;
     }
 
+    public function creerFicheFrais($idVisiteur, $mois): void
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'INSERT INTO fichefrais (idvisiteur,mois,nbjustificatifs,'
+            . 'montantvalide,datemodif,idetat) '
+            . "VALUES (:unIdVisiteur,:unMois,0,0,now(),'CR')"
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+
+        foreach ($this->getLesIdFrais() as $unIdFrais) {
+            $requetePrepare = $this->connexion->prepare(
+                'INSERT INTO lignefraisforfait (idvisiteur,mois,'
+                . 'idfraisforfait,quantite) '
+                . 'VALUES(:unIdVisiteur, :unMois, :idFrais, 0)'
+            );
+            $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+            $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+            $requetePrepare->bindParam(':idFrais', $unIdFrais['idfrais'], PDO::PARAM_STR);
+            $requetePrepare->execute();
+        }
+    }
+
+    public function reporterFraisHorsForfait($idFrais, $idVisiteur, $mois, $moisSuivant): void
+    {
+        if ($this->estPremierFraisMois($idVisiteur, $moisSuivant)) {
+            $this->creerFicheFrais($idVisiteur, $moisSuivant);
+        }
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE lignefraishorsforfait '
+            . 'SET mois = :unMoisSuivant, '
+            . "libelle = IF(libelle LIKE 'REFUSE%', libelle, "
+            . "LEFT(CONCAT('REFUSE : ', libelle), 100)) "
+            . 'WHERE id = :unIdFrais '
+            . 'AND idvisiteur = :unIdVisiteur '
+            . 'AND mois = :unMois'
+        );
+        $requetePrepare->bindParam(':unMoisSuivant', $moisSuivant, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdFrais', $idFrais, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+    }
 }

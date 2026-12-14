@@ -44,10 +44,12 @@
                             <td> <?php echo $libelle ?></td>
                             <td><?php echo $montant ?></td>
                             <td>
-                                <a href="index.php?uc=gererFraisComptable&action=supprimerFrais&idFrais=<?php echo $id ?>" 
-                                   onclick="return confirm('Voulez-vous vraiment supprimer ce frais?');">
-                                    Supprimer ce frais
+                                <a class="btn btn-danger btn-sm"
+                                    href="index.php?uc=gererFraisComptable&action=refuserFrais&idFrais=<?php echo $id ?>&lstVisiteurs=<?php echo urlencode($idVisiteur) ?>&lstMois=<?php echo urlencode($moisASelectionner) ?>"
+                                    onclick="return confirm('Voulez-vous vraiment refuser ce frais ?');">
+                                    Refuser ce frais
                                 </a>
+
                             </td>
                         </tr>
                         <?php
@@ -85,6 +87,25 @@
                 </div>
             </div>
             <button class="btn btn-success" type="submit">Ajouter</button>
+        </form>
+    </div>
+</div>
+<hr>
+<div class="row">
+    <div class="col-md-4">
+        <?php if (!empty($ficheValidee)) { ?>
+            <div class="alert alert-success" role="alert">
+                Fiche validée et mise en paiement
+            </div>
+        <?php } ?>
+        <form action="index.php?uc=gererFraisComptable&action=validerFiche"
+              method="post" role="form">
+            <input type="hidden" name="lstVisiteurs" value="<?php echo htmlspecialchars($idVisiteur) ?>">
+            <input type="hidden" name="lstMois" value="<?php echo htmlspecialchars($moisASelectionner) ?>">
+            <button class="btn btn-primary" type="submit"
+                    onclick="return confirm('Valider cette fiche de frais ?');">
+                Valider la fiche
+            </button>
         </form>
     </div>
 </div>

@@ -32,7 +32,7 @@ if ($estConnecteComptable) {
             $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
             $visiteurASelectionner = $idVisiteur;
             include PATH_VIEWS . 'v_listeVisiteur.php';
-            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur, true);
             $lesCles = array_keys($lesMois);
             $moisASelectionner = $lesCles[0];
             include PATH_VIEWS . 'v_listeMoisVF.php';
@@ -42,7 +42,7 @@ if ($estConnecteComptable) {
             $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
             $visiteurASelectionner = $idVisiteur;
             include PATH_VIEWS . 'v_listeVisiteur.php';
-            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur, true);
             $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
             $moisASelectionner = $mois;
             include PATH_VIEWS . 'v_listeMoisVF.php';
@@ -67,7 +67,7 @@ if ($estConnecteComptable) {
             $lesVisiteurs = $pdo->getVisiteurs();
             $visiteurASelectionner = $idVisiteur;
             include PATH_VIEWS . 'v_listeVisiteur.php';
-            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur, true);
             $moisASelectionner = $mois;
             include PATH_VIEWS . 'v_listeMoisVF.php';
             $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
@@ -92,7 +92,7 @@ if ($estConnecteComptable) {
             $lesVisiteurs = $pdo->getVisiteurs();
             $visiteurASelectionner = $idVisiteur;
             include PATH_VIEWS . 'v_listeVisiteur.php';
-            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur, true);
             $moisASelectionner = $mois;
             include PATH_VIEWS . 'v_listeMoisVF.php';
             $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
@@ -101,15 +101,32 @@ if ($estConnecteComptable) {
             include PATH_VIEWS . 'v_listeFraisHorsForfaitVF.php';
             break;
 
-        case 'supprimerFrais':
+        case 'refuserFrais':
             $idFrais = filter_input(INPUT_GET, 'idFrais', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
-            $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
-            $pdo->supprimerFraisHorsForfait($idFrais);
+            $idVisiteur = filter_input(INPUT_GET, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
+            $mois = filter_input(INPUT_GET, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
+            $moisSuivant = Utilitaires::getMoisSuivant($mois);
+            $pdo->reporterFraisHorsForfait($idFrais, $idVisiteur, $mois, $moisSuivant);
             $lesVisiteurs = $pdo->getVisiteurs();
             $visiteurASelectionner = $idVisiteur;
             include PATH_VIEWS . 'v_listeVisiteur.php';
-            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur);
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur, true);
+            $moisASelectionner = $mois;
+            include PATH_VIEWS . 'v_listeMoisVF.php';
+            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
+            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $moisASelectionner);
+            include PATH_VIEWS . 'v_listeFraisForfaitVF.php';
+            include PATH_VIEWS . 'v_listeFraisHorsForfaitVF.php';
+            break;
+        case 'validerFiche':
+            $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
+            $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
+            $pdo->majEtatFicheFrais($idVisiteur, $mois, 'VA');
+            $ficheValidee = true;
+            $lesVisiteurs = $pdo->getVisiteurs();
+            $visiteurASelectionner = $idVisiteur;
+            include PATH_VIEWS . 'v_listeVisiteur.php';
+            $lesMois = $pdo->getLesMoisDisponibles($idVisiteur, true);
             $moisASelectionner = $mois;
             include PATH_VIEWS . 'v_listeMoisVF.php';
             $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
