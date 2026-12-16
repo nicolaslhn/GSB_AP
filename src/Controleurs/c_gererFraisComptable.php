@@ -72,6 +72,8 @@ if ($estConnecteComptable) {
             include PATH_VIEWS . 'v_listeMoisVF.php';
             $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
             $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $moisASelectionner);
+            $pdo->majFraisForfait($idVisiteur, $mois, $lesFrais);
+            $pdo->majMontantValide($idVisiteur, $mois);
             include PATH_VIEWS . 'v_listeFraisForfaitVF.php';
             include PATH_VIEWS . 'v_listeFraisHorsForfaitVF.php';
             break;
@@ -107,6 +109,8 @@ if ($estConnecteComptable) {
             $mois = filter_input(INPUT_GET, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
             $moisSuivant = Utilitaires::getMoisSuivant($mois);
             $pdo->reporterFraisHorsForfait($idFrais, $idVisiteur, $mois, $moisSuivant);
+            $pdo->majMontantValide($idVisiteur, $mois);
+            $pdo->majMontantValide($idVisiteur, $moisSuivant);
             $lesVisiteurs = $pdo->getVisiteurs();
             $visiteurASelectionner = $idVisiteur;
             include PATH_VIEWS . 'v_listeVisiteur.php';
@@ -121,6 +125,7 @@ if ($estConnecteComptable) {
         case 'validerFiche':
             $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
             $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
+            $pdo->majMontantValide($idVisiteur, $mois);
             $pdo->majEtatFicheFrais($idVisiteur, $mois, 'VA');
             $ficheValidee = true;
             $lesVisiteurs = $pdo->getVisiteurs();

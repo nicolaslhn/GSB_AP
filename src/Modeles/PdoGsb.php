@@ -596,4 +596,99 @@ class PdoGsb
         $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
         $requetePrepare->execute();
     }
+
+    /**
+     * Calcule le montant total d'une fiche de frais
+     *
+     * @param String $idVisiteur ID du visiteur
+     * @param String $mois Mois sous la forme aaaamm
+     *
+     * @return Float le total de la fiche
+     */
+    public function calculerMontantFiche($idVisiteur, $mois): float
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT SUM(lignefraisforfait.quantite * fraisforfait.montant) '
+            . 'FROM lignefraisforfait '
+            . 'INNER JOIN fraisforfait ON fraisforfait.id = lignefraisforfait.idfraisforfait '
+            . 'WHERE lignefraisforfait.idvisiteur = :unIdVisiteur '
+            . 'AND lignefraisforfait.mois = :unMois'
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        $totalForfait = (float) $requetePrepare->fetchColumn();
+
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT SUM(lignefraishorsforfait.montant) '
+            . 'FROM lignefraishorsforfait '
+            . 'WHERE lignefraishorsforfait.idvisiteur = :unIdVisiteur '
+            . 'AND lignefraishorsforfait.mois = :unMois'
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        $totalHorsForfait = (float) $requetePrepare->fetchColumn();
+
+        return round($totalForfait + $totalHorsForfait, 2);
+    }
+
+    /**
+     * Recalcule le total d'une fiche et l'enregistre dans fichefrais.montantvalide
+     *
+     * @param String $idVisiteur ID du visiteur
+     * @param String $mois Mois sous la forme aaaamm
+     *
+     * @return null
+     */
+    public function majMontantValide($idVisiteur, $mois): void
+    {
+        $montant = number_format($this->calculerMontantFiche($idVisiteur, $mois), 2, '.', '');
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE fichefrais '
+            . 'SET montantvalide = :unMontant '
+            . 'WHERE fichefrais.idvisiteur = :unIdVisiteur '
+            . 'AND fichefrais.mois = :unMois'
+        );
+        $requetePrepare->bindParam(':unMontant', $montant, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+    }
+
+
+    /**
+     * Retourne les fiches validées, pas encore remboursées,
+     * avec une recherche sur le nom ou le prénom du visiteur
+     *
+     * @param String $recherche Texte cherché dans le nom ou le prénom
+     *
+     * @return Array
+     */
+    public function getFichesValidees($recherche = ''): array
+    {
+        $sql = 'SELECT fichefrais.idvisiteur AS idvisiteur, '
+        . 'fichefrais.mois AS mois, '
+        . 'fichefrais.datemodif AS datemodif, '
+        . 'fichefrais.montantvalide AS montanttotal, '
+        . 'visiteur.nom AS nom, '
+        . 'visiteur.prenom AS prenom '
+        . 'FROM fichefrais '
+        . 'INNER JOIN visiteur ON visiteur.id = fichefrais.idvisiteur '
+        . "WHERE fichefrais.idetat = 'VA' ";
+        if ($recherche !== '') {
+            $sql .= 'AND (visiteur.nom LIKE :recherche1 '
+                . 'OR visiteur.prenom LIKE :recherche2) ';
+        }
+        $sql .= 'ORDER BY visiteur.nom ASC, visiteur.prenom ASC, fichefrais.mois DESC';
+
+        $requetePrepare = $this->connexion->prepare($sql);
+        if ($recherche !== '') {
+            $motif = '%' . $recherche . '%';
+            $requetePrepare->bindParam(':recherche1', $motif, PDO::PARAM_STR);
+            $requetePrepare->bindParam(':recherche2', $motif, PDO::PARAM_STR);
+        }
+        $requetePrepare->execute();
+        return $requetePrepare->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
