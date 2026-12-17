@@ -26,7 +26,7 @@
         <meta name="description" content="">
         <meta name="author" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link href="./styles/bootstrap/bootstrap.css" rel="stylesheet">
+        <link href="./styles/bootstrap/bootstrapComptable.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
         <link href="./styles/style.css" rel="stylesheet">
     </head>
@@ -34,7 +34,7 @@
         <div class="d-flex">
             <?php
             $uc = filter_input(INPUT_GET, 'uc', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            if ($estConnecte) {
+            if ($estConnecteComptable) {
                 ?>
             <div class="d-flex flex-column flex-shrink-0 p-3 bg-body-tertiary border-end min-vh-100" style="width: 280px;">
                 <a href="index.php" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-body-emphasis text-decoration-none">
@@ -44,25 +44,25 @@
                 <hr>
                 <ul class="nav nav-pills flex-column mb-auto">
                     <li class="nav-item">
-                        <a href="index.php" class="nav-link <?php if (!$uc || $uc == 'accueil') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>" aria-current="page">
+                        <a href="index.php?uc=accueilComptable" class="nav-link <?php if (!$uc || $uc == 'accueilComptable') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>" aria-current="page">
                             <span class="bi bi-house me-2"></span>
                             Accueil
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="index.php?uc=listeFraisForfait&action=saisirFrais" class="nav-link <?php if ($uc == 'gererFrais') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>">
-                            <span class="bi bi-pencil-fill me-2"></span>
+                        <a href="index.php?uc=gererFraisComptable&action=selectionnerVisiteur" class="nav-link <?php if ($uc == 'gererFraisComptable') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>">
+                            <span class="bi bi-check2"></span>
                             Voir les fiches de frais
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="index.php?uc=etatFrais&action=selectionnerMois" class="nav-link <?php if ($uc == 'etatFrais') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>">
-                            <span class="bi bi-card-list me-2"></span>
-                            Suivre paiement fiche
+                        <a href="index.php?uc=gererRemboursement&action=listerFichesValidees" class="nav-link <?php if ($uc == 'gererRemboursement') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>">
+                            <span class="bi bi-currency-euro"></span>
+                            Suivre le paiement des fiches de frais
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="index.php?uc=deconnexion&action=demandeDeconnexion" class="nav-link <?php if ($uc == 'deconnexion') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>">
+                        <a href="index.php?uc=deconnexionComptable&action=demandeDeconnexion" class="nav-link <?php if ($uc == 'deconnexionComptable') { ?>active<?php } else { ?>link-body-emphasis<?php } ?>">
                             <span class="bi bi-box-arrow-right me-2"></span>
                             Déconnexion
                         </a>
@@ -79,7 +79,7 @@
             ?>
             <div class="container pt-5 pb-4">
                 <?php
-                if ($estConnecte) {
+                if ($estConnecteComptable) {
                     ?>
                 
                 <?php

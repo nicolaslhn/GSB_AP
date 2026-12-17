@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * Vue Liste des mois
+ *
+ * PHP Version 8
+ *
+ * @category  PPE
+ * @package   GSB
+ * @author    Réseau CERTA <contact@reseaucerta.org>
+ * @author    José GIL <jgil@ac-nice.fr>
+ * @copyright 2026 Réseau CERTA
+ * @license   Réseau CERTA
+ * @version   GIT: <0>
+ * @link      http://www.reseaucerta.org Contexte « Laboratoire GSB »
+ * @link      https://getbootstrap.com/docs/3.3/ Documentation Bootstrap v3
+ */
+
+?>
+<div class="row">
+    <div class="col-md-4">
+    </div>
+    <div class="col-md-4">
+        <form action="index.php?uc=etatFrais&action=voirEtatFrais" 
+              method="post" role="form">
+            <div class="mb-3">
+                <label for="lstMois" accesskey="n" class="form-label">Mois : </label>
+                <select id="lstMois" name="lstMois" class="form-select">
+                    <?php
+                    foreach ($lesVisiteurs as $unVisiteur) {
+                            ?>
+                                    <?php echo $unVisiteur?>
+                            <?php
+                        } 
+                        
+                    
+                    ?>    
+
+                </select>
+            </div>
+            <input id="ok" type="submit" value="Valider" class="btn btn-success" 
+                   role="button">
+            <input id="annuler" type="reset" value="Effacer" class="btn btn-danger" 
+                   role="button">
+        </form>
+    </div>
+</div>

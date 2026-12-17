@@ -29,25 +29,69 @@ switch ($action) {
     case 'valideConnexion':
         $login = filter_input(INPUT_POST, 'login', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $mdp = filter_input(INPUT_POST, 'mdp', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $utilisateur = $pdo->getInfosVisiteur($login, $mdp);
-        if (!is_array($utilisateur)) {
+        $utilisateur = $pdo->getInfosUtilisateur($login, $mdp);
+        if(!empty($mdp)){
+            if (!password_verify($mdp,$pdo->getMdpUtilisateur($login))) {
+                Utilitaires::ajouterErreur('Login ou mot de passe incorrect');
+                require PATH_VIEWS . 'v_entete.php';
+                include PATH_VIEWS . 'v_erreurs.php';
+                include PATH_VIEWS . 'v_connexion.php';
+            } else {
+                $id = $utilisateur['id'];
+                $nom = $utilisateur['nom'];
+                $prenom = $utilisateur['prenom'];
+                $role = $utilisateur['role'];
+                if ($role == "visiteur") {
+                    Utilitaires::connecter($id, $nom, $prenom, $role);
+                    include PATH_VIEWS . 'v_entete.php';
+                } else {
+                    Utilitaires::connecterComptable($id, $nom, $prenom, $role);
+                    include PATH_VIEWS . 'v_enteteComptable.php';
+                }
+                $email = $utilisateur['email'];
+                $code = rand(1000, 1000);
+                if ($role == "visiteur") {
+                    $pdo->setCodeA2f($id,$code);
+                }
+                else {
+                    $pdo->setCodeA2fComptable($id,$code);
+                }
+                
+                mail($email, '[GSB-AppliFrais] Code de vérification', "Code : $code");
+                
+                include PATH_VIEWS . 'v_code2facteurs.php';
+            }
+        }else{
             Utilitaires::ajouterErreur('Login ou mot de passe incorrect');
+            require PATH_VIEWS . 'v_entete.php';
             include PATH_VIEWS . 'v_erreurs.php';
             include PATH_VIEWS . 'v_connexion.php';
-        } else {
-            $id = $utilisateur['id'];
-            $nom = $utilisateur['nom'];
-            $prenom = $utilisateur['prenom'];
-            Utilitaires::connecter($id, $nom, $prenom);
-            if($utilisateur['role'] == "visiteur"){
-                header('Location: index.php?uc=accueil');
-            }else{
-                header('Location: index.php?uc=accueilComptable');
-
-            }
-        
         }
         break;
+    case 'valideA2fConnexion':
+        $code = filter_input(INPUT_POST, 'code', FILTER_SANITIZE_NUMBER_INT);
+        if ($_SESSION['role'] == "visiteur") {
+            if ($pdo->getCodeUtilisateur($_SESSION['idVisiteur'])  !== $code) {
+                Utilitaires::ajouterErreur('Code de vérification incorrect');
+                require PATH_VIEWS . 'v_entete.php';
+                include PATH_VIEWS . 'v_erreurs.php';
+                include PATH_VIEWS . 'v_code2facteurs.php';
+            } else {
+                Utilitaires::connecterA2f($code);
+                header('Location: index.php?uc=accueil');
+            }
+        } else {
+            if ($pdo->getCodeUtilisateur($_SESSION['idComptable'])  !== $code) {
+                Utilitaires::ajouterErreur('Code de vérification incorrect');
+                require PATH_VIEWS . 'v_entete.php';
+                include PATH_VIEWS . 'v_erreurs.php';
+                include PATH_VIEWS . 'v_code2facteurs.php';
+            } else {
+                Utilitaires::connecterA2f($code);
+                header('Location: index.php?uc=accueilComptable');
+            }
+        }
+    break;
     default:
         include PATH_VIEWS . 'v_connexion.php';
         break;

@@ -90,24 +90,77 @@ class PdoGsb
      *
      * @return l'id, le nom et le prénom sous la forme d'un tableau associatif
      */
-    public function getInfosVisiteur($login, $mdp)
+    public function getInfosUtilisateur($login, $mdp)
     {
         $requetePrepare = $this->connexion->prepare(
             'SELECT visiteur.id AS id, visiteur.nom AS nom, '
-            . 'visiteur.prenom AS prenom , "visiteur" AS role '
+            . 'visiteur.prenom AS prenom, visiteur.email as email, "visiteur" AS role '
             . 'FROM visiteur '
-            . 'WHERE visiteur.login = :unLogin AND visiteur.mdp = :unMdp '
+            . 'WHERE visiteur.login = :unLogin '
             . 'UNION '
             . 'SELECT comptable.id AS id, comptable.nom AS nom, '
-            . 'comptable.prenom AS prenom, "comptable" AS role '
+            . 'comptable.prenom AS prenom, comptable.email as email, "comptable" AS role '
             . 'FROM comptable '
-            . 'WHERE comptable.login = :unLogin AND comptable.mdp = :unMdp'
+            . 'WHERE comptable.login = :unLogin '
         );
         $requetePrepare->bindParam(':unLogin', $login, PDO::PARAM_STR);
-        $requetePrepare->bindParam(':unMdp', $mdp, PDO::PARAM_STR);
         $requetePrepare->execute();
         return $requetePrepare->fetch();
     }
+
+    public function setCodeA2f($id, $code) {
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE visiteur '
+          . 'SET codea2f = :unCode '
+          . 'WHERE visiteur.id = :unIdVisiteur '
+        );
+        $requetePrepare->bindParam(':unCode', $code, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $id, PDO::PARAM_STR);
+        $requetePrepare->execute();
+    }
+
+    public function setCodeA2fComptable($id, $code) {
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE comptable '
+          . 'SET codea2f = :unCode '
+          . 'WHERE comptable.id = :unIdVisiteur '
+        );
+        $requetePrepare->bindParam(':unCode', $code, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $id, PDO::PARAM_STR);
+        $requetePrepare->execute();
+    }
+
+    public function getCodeUtilisateur($id) {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT visiteur.codea2f AS codeA2f '
+          . 'FROM visiteur '
+          . 'WHERE visiteur.id = :unId '
+          . 'UNION '
+          . 'SELECT comptable.codea2f as codeA2f '
+          . 'FROM comptable '
+          . 'WHERE comptable.id = :unId '
+        );
+        $requetePrepare->bindParam(':unId', $id, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        return $requetePrepare->fetch()['codeA2f'];
+    }
+
+    
+
+    public function getMdpUtilisateur($login) {
+    $requetePrepare = $this->connexion->prepare(
+        'SELECT mdp '
+        . 'FROM visiteur '
+        . 'WHERE visiteur.login = :unLogin '
+        . 'UNION '
+        . 'SELECT mdp '
+        . 'FROM comptable '
+        . 'WHERE comptable.login = :unLogin '
+    );
+    $requetePrepare->bindParam(':unLogin', $login, PDO::PARAM_STR);
+    $requetePrepare->execute();
+    return $requetePrepare->fetch(PDO::FETCH_OBJ)->mdp;
+}
 
     /**
      * Retourne sous forme d'un tableau associatif toutes les lignes de frais
@@ -400,20 +453,23 @@ class PdoGsb
     }
 
     /**
-     * Retourne les mois pour lesquel un visiteur a une fiche de frais
+     * Retourne les mois pour lesquel un visiteur a une fiche de frais non validé
      *
      * @param String $idVisiteur ID du visiteur
      *
      * @return un tableau associatif de clé un mois -aaaamm- et de valeurs
      *         l'année et le mois correspondant
      */
-    public function getLesMoisDisponibles($idVisiteur): array
+    public function getLesMoisDisponibles($idVisiteur, $nonValidesSeulement = false): array
     {
-        $requetePrepare = $this->connexion->prepare(
-            'SELECT fichefrais.mois AS mois FROM fichefrais '
-            . 'WHERE fichefrais.idvisiteur = :unIdVisiteur '
-            . 'ORDER BY fichefrais.mois desc'
-        );
+        $sql = 'SELECT fichefrais.mois AS mois FROM fichefrais '
+            . 'WHERE fichefrais.idvisiteur = :unIdVisiteur ';
+        if ($nonValidesSeulement) {
+            $sql .= "AND fichefrais.idetat NOT IN ('VA', 'RB', 'MP') ";
+        }
+        $sql .= 'ORDER BY fichefrais.mois desc';
+
+        $requetePrepare = $this->connexion->prepare($sql);
         $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
         $requetePrepare->execute();
         $lesMois = array();
@@ -482,5 +538,176 @@ class PdoGsb
         $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
         $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
         $requetePrepare->execute();
+    }
+
+    public function getVisiteurs()
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT visiteur.nom AS nom, '
+            . 'visiteur.prenom AS prenom,  '
+            . 'visiteur.id AS id '
+            . 'FROM visiteur '
+        );
+        $requetePrepare->execute();
+        return $requetePrepare->fetchAll(PDO::FETCH_ASSOC);;
+    }
+
+    public function creerFicheFrais($idVisiteur, $mois): void
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'INSERT INTO fichefrais (idvisiteur,mois,nbjustificatifs,'
+            . 'montantvalide,datemodif,idetat) '
+            . "VALUES (:unIdVisiteur,:unMois,0,0,now(),'CR')"
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+
+        foreach ($this->getLesIdFrais() as $unIdFrais) {
+            $requetePrepare = $this->connexion->prepare(
+                'INSERT INTO lignefraisforfait (idvisiteur,mois,'
+                . 'idfraisforfait,quantite) '
+                . 'VALUES(:unIdVisiteur, :unMois, :idFrais, 0)'
+            );
+            $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+            $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+            $requetePrepare->bindParam(':idFrais', $unIdFrais['idfrais'], PDO::PARAM_STR);
+            $requetePrepare->execute();
+        }
+    }
+
+    public function reporterFraisHorsForfait($idFrais, $idVisiteur, $mois, $moisSuivant): void
+    {
+        if ($this->estPremierFraisMois($idVisiteur, $moisSuivant)) {
+            $this->creerFicheFrais($idVisiteur, $moisSuivant);
+        }
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE lignefraishorsforfait '
+            . 'SET mois = :unMoisSuivant, '
+            . "libelle = IF(libelle LIKE 'REFUSE%', libelle, "
+            . "LEFT(CONCAT('REFUSE : ', libelle), 100)) "
+            . 'WHERE id = :unIdFrais '
+            . 'AND idvisiteur = :unIdVisiteur '
+            . 'AND mois = :unMois'
+        );
+        $requetePrepare->bindParam(':unMoisSuivant', $moisSuivant, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdFrais', $idFrais, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+    }
+
+    /**
+     * Calcule le montant total d'une fiche de frais
+     *
+     * @param String $idVisiteur ID du visiteur
+     * @param String $mois Mois sous la forme aaaamm
+     *
+     * @return Float le total de la fiche
+     */
+    public function calculerMontantFiche($idVisiteur, $mois): float
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT SUM(lignefraisforfait.quantite * fraisforfait.montant) '
+            . 'FROM lignefraisforfait '
+            . 'INNER JOIN fraisforfait ON fraisforfait.id = lignefraisforfait.idfraisforfait '
+            . 'WHERE lignefraisforfait.idvisiteur = :unIdVisiteur '
+            . 'AND lignefraisforfait.mois = :unMois'
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        $totalForfait = (float) $requetePrepare->fetchColumn();
+
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT SUM(lignefraishorsforfait.montant) '
+            . 'FROM lignefraishorsforfait '
+            . 'WHERE lignefraishorsforfait.idvisiteur = :unIdVisiteur '
+            . 'AND lignefraishorsforfait.mois = :unMois'
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        $totalHorsForfait = (float) $requetePrepare->fetchColumn();
+
+        return round($totalForfait + $totalHorsForfait, 2);
+    }
+
+    /**
+     * Recalcule le total d'une fiche et l'enregistre dans fichefrais.montantvalide
+     *
+     * @param String $idVisiteur ID du visiteur
+     * @param String $mois Mois sous la forme aaaamm
+     *
+     * @return null
+     */
+    public function majMontantValide($idVisiteur, $mois): void
+    {
+        $montant = number_format($this->calculerMontantFiche($idVisiteur, $mois), 2, '.', '');
+        $requetePrepare = $this->connexion->prepare(
+            'UPDATE fichefrais '
+            . 'SET montantvalide = :unMontant '
+            . 'WHERE fichefrais.idvisiteur = :unIdVisiteur '
+            . 'AND fichefrais.mois = :unMois'
+        );
+        $requetePrepare->bindParam(':unMontant', $montant, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->bindParam(':unMois', $mois, PDO::PARAM_STR);
+        $requetePrepare->execute();
+    }
+
+
+    /**
+     * Retourne les fiches validées, pas encore remboursées,
+     * avec une recherche sur le nom ou le prénom du visiteur
+     *
+     * @param String $recherche Texte cherché dans le nom ou le prénom
+     *
+     * @return Array
+     */
+    public function getFichesValidees($recherche = ''): array
+    {
+        $sql = 'SELECT fichefrais.idvisiteur AS idvisiteur, '
+        . 'fichefrais.mois AS mois, '
+        . 'fichefrais.datemodif AS datemodif, '
+        . 'fichefrais.montantvalide AS montanttotal, '
+        . 'visiteur.nom AS nom, '
+        . 'visiteur.prenom AS prenom '
+        . 'FROM fichefrais '
+        . 'INNER JOIN visiteur ON visiteur.id = fichefrais.idvisiteur '
+        . "WHERE fichefrais.idetat = 'VA' ";
+        if ($recherche !== '') {
+            $sql .= 'AND (visiteur.nom LIKE :recherche1 '
+                . 'OR visiteur.prenom LIKE :recherche2) ';
+        }
+        $sql .= 'ORDER BY visiteur.nom ASC, visiteur.prenom ASC, fichefrais.mois DESC';
+
+        $requetePrepare = $this->connexion->prepare($sql);
+        if ($recherche !== '') {
+            $motif = '%' . $recherche . '%';
+            $requetePrepare->bindParam(':recherche1', $motif, PDO::PARAM_STR);
+            $requetePrepare->bindParam(':recherche2', $motif, PDO::PARAM_STR);
+        }
+        $requetePrepare->execute();
+        return $requetePrepare->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Retourne le nom et le prénom d'un visiteur
+     *
+     * @param String $idVisiteur ID du visiteur
+     *
+     * @return Array avec les clés nom et prenom
+     */
+    public function getNomPrenomVisiteur($idVisiteur): array
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT visiteur.nom AS nom, visiteur.prenom AS prenom '
+            . 'FROM visiteur '
+            . 'WHERE visiteur.id = :unIdVisiteur'
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        return $requetePrepare->fetch(PDO::FETCH_ASSOC) ?: [];
     }
 }

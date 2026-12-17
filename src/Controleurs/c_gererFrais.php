@@ -36,6 +36,7 @@ switch ($action) {
             Utilitaires::ajouterErreur('Les valeurs des frais doivent être numériques');
             include PATH_VIEWS . 'v_erreurs.php';
         }
+        $pdo->majMontantValide($idVisiteur, $mois);
         break;
     case 'validerCreationFrais':
         $dateFrais = Utilitaires::dateAnglaisVersFrancais(
@@ -49,10 +50,12 @@ switch ($action) {
         } else {
             $pdo->creeNouveauFraisHorsForfait($idVisiteur, $mois, $libelle, $dateFrais, $montant);
         }
+        $pdo->majMontantValide($idVisiteur, $mois);
         break;
     case 'supprimerFrais':
         $idFrais = filter_input(INPUT_GET, 'idFrais', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $pdo->supprimerFraisHorsForfait($idFrais);
+        $pdo->majMontantValide($idVisiteur, $mois);
         break;
 }
 $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $mois);
