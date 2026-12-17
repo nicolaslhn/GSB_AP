@@ -465,7 +465,7 @@ class PdoGsb
         $sql = 'SELECT fichefrais.mois AS mois FROM fichefrais '
             . 'WHERE fichefrais.idvisiteur = :unIdVisiteur ';
         if ($nonValidesSeulement) {
-            $sql .= "AND fichefrais.idetat NOT IN ('VA', 'RB') ";
+            $sql .= "AND fichefrais.idetat NOT IN ('VA', 'RB', 'MP') ";
         }
         $sql .= 'ORDER BY fichefrais.mois desc';
 
@@ -690,5 +690,24 @@ class PdoGsb
         }
         $requetePrepare->execute();
         return $requetePrepare->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Retourne le nom et le prénom d'un visiteur
+     *
+     * @param String $idVisiteur ID du visiteur
+     *
+     * @return Array avec les clés nom et prenom
+     */
+    public function getNomPrenomVisiteur($idVisiteur): array
+    {
+        $requetePrepare = $this->connexion->prepare(
+            'SELECT visiteur.nom AS nom, visiteur.prenom AS prenom '
+            . 'FROM visiteur '
+            . 'WHERE visiteur.id = :unIdVisiteur'
+        );
+        $requetePrepare->bindParam(':unIdVisiteur', $idVisiteur, PDO::PARAM_STR);
+        $requetePrepare->execute();
+        return $requetePrepare->fetch(PDO::FETCH_ASSOC) ?: [];
     }
 }

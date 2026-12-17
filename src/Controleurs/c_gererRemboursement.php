@@ -27,15 +27,29 @@ if ($estConnecteComptable) {
             include PATH_VIEWS . 'v_listeFichesValidees.php';
             break;
 
-        case 'rembourserFiche':
+        case 'mettreEnPaiement':
             $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
             $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
             $recherche = trim(filter_input(INPUT_POST, 'recherche', FILTER_DEFAULT) ?? '');
             $pdo->majEtatFicheFrais($idVisiteur, $mois, 'MP');
-            $typeMessage = 'success';
-            $message = 'Fiche mise en paiement';
             $lesFichesValidees = $pdo->getFichesValidees($recherche);
             include PATH_VIEWS . 'v_listeFichesValidees.php';
+            break;
+        case 'detailFiche':
+            $idVisiteur = filter_input(INPUT_GET, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
+            $leMois = filter_input(INPUT_GET, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
+            $recherche = trim(filter_input(INPUT_GET, 'recherche', FILTER_DEFAULT) ?? '');
+            $leVisiteur = $pdo->getNomPrenomVisiteur($idVisiteur);
+            $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $leMois);
+            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $leMois);
+            $lesInfosFicheFrais = $pdo->getLesInfosFicheFrais($idVisiteur, $leMois);
+            $numAnnee = substr($leMois, 0, 4);
+            $numMois = substr($leMois, 4, 2);
+            $libEtat = $lesInfosFicheFrais['libEtat'];
+            $montantValide = $lesInfosFicheFrais['montantValide'];
+            $nbJustificatifs = $lesInfosFicheFrais['nbJustificatifs'];
+            $dateModif = Utilitaires::dateAnglaisVersFrancais($lesInfosFicheFrais['dateModif']);
+            include PATH_VIEWS . 'v_detailFiche.php';
             break;
     }
 } else {

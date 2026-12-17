@@ -17,7 +17,7 @@
  */
 
 ?>
-<h2>Fiches validées à rembourser</h2>
+<h2>Fiches validées à mettre en paiement</h2>
 
 <form method="get" action="index.php" class="row g-2 mb-3">
     <input type="hidden" name="uc" value="gererRemboursement">
@@ -56,13 +56,17 @@
                 <td><?php echo number_format($uneFiche['montanttotal'], 2, ',', ' ') ?> €</td>
                 <td><?php echo \Outils\Utilitaires::dateAnglaisVersFrancais($uneFiche['datemodif']) ?></td>
                 <td>
-                    <form action="index.php?uc=gererRemboursement&action=rembourserFiche"
+                    <form action="index.php?uc=gererRemboursement&action=mettreEnPaiement"
                           method="post" class="d-inline">
                         <input type="hidden" name="lstVisiteurs" value="<?php echo htmlspecialchars($uneFiche['idvisiteur']) ?>">
                         <input type="hidden" name="lstMois" value="<?php echo htmlspecialchars($uneFiche['mois']) ?>">
                         <input type="hidden" name="recherche" value="<?php echo htmlspecialchars($recherche) ?>">
+                        <a class="btn btn-info btn-sm"
+                        href="index.php?uc=gererRemboursement&action=detailFiche&lstVisiteurs=<?php echo urlencode($uneFiche['idvisiteur']) ?>&lstMois=<?php echo urlencode($uneFiche['mois']) ?>&recherche=<?php echo urlencode($recherche) ?>">
+                            Détail
+                        </a>
                         <button type="submit" class="btn btn-success btn-sm"
-                                onclick="return confirm('Marquer cette fiche comme remboursée ?');">
+                                onclick="return confirm('Marquer cette fiche comme mettre en paiement ?');">
                             Mettre en paiement
                         </button>
                     </form>
