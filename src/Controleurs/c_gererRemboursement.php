@@ -31,10 +31,9 @@ if ($estConnecteComptable) {
             $idVisiteur = filter_input(INPUT_POST, 'lstVisiteurs', FILTER_SANITIZE_SPECIAL_CHARS);
             $mois = filter_input(INPUT_POST, 'lstMois', FILTER_SANITIZE_SPECIAL_CHARS);
             $recherche = trim(filter_input(INPUT_POST, 'recherche', FILTER_DEFAULT) ?? '');
-            $pdo->majEtatFicheFrais($idVisiteur, $mois, 'RB');
+            $pdo->majEtatFicheFrais($idVisiteur, $mois, 'MP');
             $typeMessage = 'success';
-            $message = 'Fiche remboursée';
-            include PATH_VIEWS . 'v_message.php';
+            $message = 'Fiche mise en paiement';
             $lesFichesValidees = $pdo->getFichesValidees($recherche);
             include PATH_VIEWS . 'v_listeFichesValidees.php';
             break;

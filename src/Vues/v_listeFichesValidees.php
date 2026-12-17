@@ -46,7 +46,7 @@
         <tbody>
         <?php if (empty($lesFichesValidees)) { ?>
             <tr>
-                <td colspan="5" class="text-center">Aucune fiche à rembourser.</td>
+                <td colspan="5" class="text-center">Aucune fiche mettre en paiement.</td>
             </tr>
         <?php } ?>
         <?php foreach ($lesFichesValidees as $uneFiche) { ?>
@@ -63,7 +63,7 @@
                         <input type="hidden" name="recherche" value="<?php echo htmlspecialchars($recherche) ?>">
                         <button type="submit" class="btn btn-success btn-sm"
                                 onclick="return confirm('Marquer cette fiche comme remboursée ?');">
-                            Rembourser
+                            Mettre en paiement
                         </button>
                     </form>
                 </td>
