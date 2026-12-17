@@ -59,6 +59,7 @@ if ($estConnecteComptable) {
 
             if (Utilitaires::lesQteFraisValides($lesFrais)) {
                 $pdo->majFraisForfait($idVisiteur, $mois, $lesFrais);
+                $pdo->majMontantValide($idVisiteur, $mois);
                 $ficheCorrigee = true;
             } else {
                 Utilitaires::ajouterErreur('Les valeurs des frais doivent être numériques');
@@ -71,9 +72,7 @@ if ($estConnecteComptable) {
             $moisASelectionner = $mois;
             include PATH_VIEWS . 'v_listeMoisVF.php';
             $lesFraisHorsForfait = $pdo->getLesFraisHorsForfait($idVisiteur, $moisASelectionner);
-            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $moisASelectionner);
-            $pdo->majFraisForfait($idVisiteur, $mois, $lesFrais);
-            $pdo->majMontantValide($idVisiteur, $mois);
+            $lesFraisForfait = $pdo->getLesFraisForfait($idVisiteur, $moisASelectionner);            
             include PATH_VIEWS . 'v_listeFraisForfaitVF.php';
             include PATH_VIEWS . 'v_listeFraisHorsForfaitVF.php';
             break;
@@ -90,6 +89,7 @@ if ($estConnecteComptable) {
                 include PATH_VIEWS . 'v_erreurs.php';
             } else {
                 $pdo->creeNouveauFraisHorsForfait($idVisiteur, $mois, $libelle, $dateFrais, $montant);
+                $pdo->majMontantValide($idVisiteur, $mois);
             }
             $lesVisiteurs = $pdo->getVisiteurs();
             $visiteurASelectionner = $idVisiteur;
